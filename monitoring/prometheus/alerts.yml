@@ -1,0 +1,48 @@
+groups:
+  - name: vms_alerts
+    interval: 30s
+    rules:
+      - alert: CameraOffline
+        expr: vms_cameras_online < 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No cameras online"
+          description: "All cameras are offline for more than 5 minutes"
+
+      - alert: RecordingFailed
+        expr: rate(vms_recording_failures_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Recording failures detected"
+          description: "Camera {{ $labels.camera_id }} has recording failures"
+
+      - alert: HighStreamStartLatency
+        expr: histogram_quantile(0.95, rate(vms_stream_start_duration_seconds_bucket[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High stream start latency"
+          description: "95th percentile stream start time is above 5 seconds"
+
+      - alert: CameraConnectionErrors
+        expr: rate(vms_camera_connection_errors_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Camera connection errors"
+          description: "Camera {{ $labels.camera_id }} has connection errors"
+
+      - alert: LowCameraCount
+        expr: vms_cameras_online < 3
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "Low camera count"
+          description: "Only {{ $value }} cameras online"

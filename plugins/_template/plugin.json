@@ -1,0 +1,16 @@
+{
+  "name": "my-plugin",
+  "version": "1.0.0",
+  "description": "Plugin template",
+  "author": "Your Name",
+  "routing_keys": ["my.event.type"],
+  "publishes": ["my.result.type"],
+  "health_endpoint": "/health",
+  "config_schema": {
+    "threshold": {
+      "type": "float",
+      "default": 0.8,
+      "description": "Confidence threshold"
+    }
+  }
+}

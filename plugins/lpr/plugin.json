@@ -1,0 +1,14 @@
+{
+  "name": "lpr",
+  "version": "1.0.0",
+  "description": "License Plate Recognition plugin - Análise sob demanda",
+  "author": "VMS Team",
+  "events": {
+    "consumes": ["lpr.analyze.requested"],
+    "publishes": ["lpr.analysis.completed"]
+  },
+  "config": {
+    "frames_per_second": 1,
+    "confidence_threshold": 0.7
+  }
+}
