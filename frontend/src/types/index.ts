@@ -1,0 +1,188 @@
+// ======================================================
+// GT-Vision VMS - TypeScript Types
+// ======================================================
+
+// Auth
+export interface User {
+  id: number;
+  email: string;
+  name: string;
+  role: 'admin' | 'viewer';
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  access: string;
+  user: User;
+}
+
+// Camera
+export interface Camera {
+  id: string;
+  name: string;
+  location: string | null;
+  status: 'online' | 'offline';
+  stream_url: string;
+  thumbnail_url: string | null;
+  snapshot_url: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  detection_settings: Record<string, unknown>;
+  roi_areas: ROIArea[];
+  virtual_lines: VirtualLine[];
+  tripwires: VirtualLine[];
+  zone_triggers: ZoneTrigger[];
+  recording_enabled: boolean;
+  recording_retention_days: number;
+  ai_enabled: boolean;
+  created_at: string;
+  stream_url_frontend: string;
+  ai_websocket_url: string;
+}
+
+// Configurações de detecção
+export interface ROIArea {
+  id: string;
+  name: string;
+  points: { x: number; y: number }[];
+  enabled: boolean;
+  color?: string;
+}
+
+export interface VirtualLine {
+  id: string;
+  name: string;
+  start: { x: number; y: number };
+  end: { x: number; y: number };
+  direction: 'both' | 'left-to-right' | 'right-to-left';
+  enabled: boolean;
+  color?: string;
+}
+
+export interface ZoneTrigger {
+  id: string;
+  name: string;
+  points: { x: number; y: number }[];
+  triggerType: 'enter' | 'exit' | 'both';
+  enabled: boolean;
+  color?: string;
+}
+
+export interface CameraCreateRequest {
+  name: string;
+  stream_url: string;
+  location?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+// Detection
+export interface Detection {
+  id: number;
+  camera_id: string;
+  camera_name: string;
+  plate: string | null;
+  confidence: number | null;
+  timestamp: string;
+  vehicle_type: 'car' | 'motorcycle' | 'truck' | 'bus' | 'unknown';
+  image_url: string | null;
+  video_url: string | null;
+}
+
+// Dashboard
+export interface DashboardStats {
+  total_cameras: number;
+  cameras_status: {
+    online: number;
+    offline: number;
+  };
+  detections_24h: number;
+  detections_by_type: Record<string, number>;
+  recent_activity: RecentActivity[];
+  cached: boolean;
+}
+
+export interface RecentActivity {
+  id: number;
+  camera: string;
+  plate: string | null;
+  time: string;
+  type: string;
+}
+
+// Streaming
+export interface StreamInfo {
+  path: string;
+  source: string | null;
+  ready: boolean;
+  readers: number;
+  bytes_received: number;
+  bytes_sent: number;
+}
+
+export interface StreamStats {
+  active_streams: number;
+  total_viewers: number;
+  total_bytes_sent: number;
+  uptime_seconds: number;
+  streams: StreamInfo[];
+}
+
+// API Response
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+// WebSocket Events
+export interface WSEvent {
+  type: 'status' | 'detection' | 'alert' | 'ping' | 'pong';
+  data?: unknown;
+  timestamp: string;
+}
+
+// Clips
+export interface Clip {
+  id: number;
+  name: string;
+  camera: Camera;
+  start_time: string;
+  end_time: string;
+  file_path: string;
+  thumbnail_path: string | null;
+  duration_seconds: number;
+  created_at: string;
+}
+
+export interface ClipCreateRequest {
+  camera_id: number;
+  name: string;
+  start_time: string;
+  end_time: string;
+}
+
+// Mosaicos
+export interface Mosaico {
+  id: number;
+  name: string;
+  cameras_positions: MosaicoCameraPosition[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MosaicoCameraPosition {
+  camera: Camera;
+  position: number;
+}
+
+export interface MosaicoCreateRequest {
+  name: string;
+}

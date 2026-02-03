@@ -1,0 +1,112 @@
+### VMS System Hub v2 - API Requests
+### Use com REST Client (VS Code) ou Postman
+
+@baseUrl = http://localhost:8000
+@token = {{login.response.body.access_token}}
+
+### 1. Health Check
+GET {{baseUrl}}/health
+
+### 2. Login (Admin)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### 3. Criar Câmera
+POST {{baseUrl}}/cameras
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Câmera Entrada",
+  "rtsp_url": "rtsp://192.168.1.100:554/stream",
+  "username": "admin",
+  "password": "senha123"
+}
+
+### 4. Listar Câmeras
+GET {{baseUrl}}/cameras
+Authorization: Bearer {{token}}
+
+### 5. Obter URLs de Streaming
+# @name urls
+GET {{baseUrl}}/cameras/{{cameraId}}/urls
+Authorization: Bearer {{token}}
+
+### 6. Iniciar Streaming
+# Copie a URL HLS e abra no VLC: vlc http://localhost:8000/stream/{{cameraId}}/index.m3u8
+POST {{baseUrl}}/cameras/{{cameraId}}/stream
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "protocol": "hls",
+  "quality": "high"
+}
+
+### 7. Iniciar Gravação
+POST {{baseUrl}}/cameras/{{cameraId}}/recording
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "mode": "continuous",
+  "duration": 3600
+}
+
+### 8. Listar Gravações
+GET {{baseUrl}}/recordings?camera_id={{cameraId}}
+Authorization: Bearer {{token}}
+
+### 9. Criar Clip
+POST {{baseUrl}}/clips
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "camera_id": "{{cameraId}}",
+  "start_time": "2025-01-16T10:00:00Z",
+  "end_time": "2025-01-16T10:05:00Z",
+  "name": "Evento Importante"
+}
+
+### 10. Analisar Clip (LPR)
+POST {{baseUrl}}/lpr/analyze
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clip_id": "{{clipId}}",
+  "confidence_threshold": 0.8
+}
+
+### 11. Dashboard Admin
+GET {{baseUrl}}/admin/dashboard/cameras
+Authorization: Bearer {{token}}
+
+### 12. Métricas Prometheus
+GET {{baseUrl}}/metrics
+
+### 13. Parar Streaming
+DELETE {{baseUrl}}/cameras/{{cameraId}}/stream
+Authorization: Bearer {{token}}
+
+### 14. Parar Gravação
+DELETE {{baseUrl}}/cameras/{{cameraId}}/recording
+Authorization: Bearer {{token}}
+
+###
+### QUICK START
+###
+### 1. docker-compose up -d
+### 2. docker-compose exec api alembic upgrade head
+### 3. docker-compose exec api python scripts/create_admin.py
+### 4. Execute request #2 (Login)
+### 5. Substitua {{cameraId}} pelo ID retornado no request #3
+### 6. Execute request #6 e abra URL no VLC
+###
